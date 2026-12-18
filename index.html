@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fault Lines</title>
+<meta name="claude:search" content="A colorful study game about ethnic and religious conflict around the world, covering Sri Lanka, Rwanda, South Africa, Sudan, Aceh in Indonesia, Xinjiang in China and Kashmir. Players learn terms, places and sources of tension through flashcards, a multiple-choice quiz, a matching game and a which-conflict sorting game, with streaks, points and a mistakes review. It opens on an illustrated globe with pins on each region. Similar to a Quizlet or Kahoot-style history review game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#1857d0,#081a40);--sea2:light-dark(#2c70e8,#11306c);--deep:light-dark(#0f3f9e,#050f29);
+--card:light-dark(#ffffff,#13295a);--ink:light-dark(#0e1c3a,#eef3ff);--mut:light-dark(#5a6a8a,#a6b6da);
+--line:light-dark(#e2e8f4,#24407c);--soft:light-dark(#f1f5fd,#0d214b);
+--sand:#f7d27b;--coral:#ff5a4f;--ok:#17b26a;--okbg:light-dark(#e3f8ee,#0d3b2c);--bad:#f0435a;--badbg:light-dark(#fde7ea,#4a1424);
+--r:22px;--sh:0 10px 30px -12px rgba(3,15,50,.45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--sea)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,var(--sea2),var(--sea) 60%,var(--deep));background-attachment:fixed;color:#fff;font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,.tile:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.05}
+header{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:color-mix(in srgb,var(--sea) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;margin-right:auto;min-height:44px}
+.brand svg{width:26px;height:26px}
+.pill{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:700;font-size:14px;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
+.icon-btn svg{width:20px;height:20px}
+main{max-width:600px;margin:0 auto;padding:8px 16px 40px}
+.view{display:none}
+.view.on{display:block;animation:vin .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* home */
+.hero{text-align:center;padding:6px 0 4px}
+.globe-wrap{position:relative;width:min(100%,360px);margin:0 auto}
+#globe{width:100%;height:auto;display:block;overflow:visible}
+#globe .pin{cursor:pointer}
+#globe .pin circle.ring{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+#globe text{font:700 12.5px Rubik,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--deep);stroke-width:4px;stroke-linejoin:round}
+.note{position:absolute;left:-4px;top:4px;z-index:3;width:min(46%,170px);padding:16px 14px 14px;background:#ffd6e5;color:#3b1730;font:700 clamp(22px,6vw,27px)/1.05 Caveat,"Segoe Print",cursive;text-align:left;border-radius:3px 3px 18px 3px;box-shadow:0 12px 22px -8px rgba(0,0,0,.45);transform:rotate(-7deg);animation:stick .7s .25s cubic-bezier(.3,1.5,.5,1) both}
+.note::before{content:"";position:absolute;left:50%;top:-11px;width:58px;height:22px;margin-left:-29px;background:rgba(255,255,255,.55);transform:rotate(3deg);border-radius:2px}
+@keyframes stick{from{opacity:0;transform:translateY(-30px) rotate(-18deg) scale(1.15)}to{opacity:1;transform:rotate(-7deg)}}
+.hero h1{font-size:clamp(40px,11vw,54px);font-weight:900;letter-spacing:-.02em;margin-top:-6px}
+.hero p{margin:6px auto 0;max-width:30ch;color:rgba(255,255,255,.82);font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 18px}
+.stat{background:rgba(255,255,255,.12);border-radius:18px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:rgba(255,255,255,.78)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;text-align:left;background:var(--card);color:var(--ink);border-radius:var(--r);padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;min-height:140px;transition:transform .15s ease}
+.tile:active{transform:scale(.97)}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.tile .ic svg{width:24px;height:24px}
+.tile h3{font-size:18px;font-weight:700}
+.tile p{margin:2px 0 0;font-size:14px;color:var(--mut);line-height:1.35}
+.tile .badge{position:absolute;top:12px;right:12px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:2px 9px}
+.tile[disabled]{opacity:.55;cursor:default}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:rgba(255,255,255,.7)}
+
+/* game shell */
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.prog{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sand),#ffb35c);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.count{font-weight:700;font-size:14px;min-width:44px;text-align:right}
+.card{background:var(--card);color:var(--ink);border-radius:var(--r);padding:22px 20px;box-shadow:var(--sh)}
+.qcard{min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.kind{font-size:13px;font-weight:700;color:var(--mut)}
+.prompt{font-size:20px;font-weight:600;line-height:1.35}
+.prompt.big{font-size:30px;font-weight:800;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0e1c3a;border-radius:99px;padding:4px 10px;background:var(--c,#dfe5f0)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 rgba(3,15,50,.22);font-weight:500;font-size:16px;line-height:1.3;transition:transform .12s ease,background .2s,box-shadow .12s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,15,50,.22)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft);color:var(--mut)}
+.opt .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.opt.right{background:var(--okbg);box-shadow:0 4px 0 var(--ok),inset 0 0 0 2px var(--ok);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{background:var(--badbg);box-shadow:0 4px 0 var(--bad),inset 0 0 0 2px var(--bad);animation:shake .42s}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt.dim{opacity:.45}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.fb{margin-top:14px;border-radius:var(--r);padding:16px 18px;background:var(--card);color:var(--ink);box-shadow:var(--sh);animation:vin .3s ease}
+.fb h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.fb p{margin:6px 0 0;color:var(--ink);font-size:15px}
+.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:700;font-size:17px;background:var(--sand);color:#1b1400;box-shadow:0 4px 0 #c99a33;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a33}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.btn.full{width:100%;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 140px}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;z-index:40;font-weight:900;font-size:34px;color:var(--sand);text-shadow:0 4px 0 rgba(0,0,0,.25);animation:combo .9s ease forwards;white-space:nowrap}
+@keyframes combo{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}}
+.plus{position:fixed;z-index:40;pointer-events:none;font-weight:800;font-size:20px;color:var(--ok);animation:plus .8s ease-out forwards}
+@keyframes plus{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+.streak{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--sand)}
+.streak svg{width:18px;height:18px}
+.streak.hot{animation:pop .4s}
+
+/* flashcards */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -16px 4px;padding-inline:16px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:none;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.fchip .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.fchip.on{background:#fff;color:#0e1c3a}
+.stage{perspective:1400px;margin-top:6px;touch-action:pan-y}
+.flip{position:relative;height:min(62vh,440px);transition:transform .55s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+.flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:var(--sh);padding:24px;display:flex;flex-direction:column;overflow:auto}
+.face.b{transform:rotateY(180deg)}
+.face .term{margin:auto 0;font-size:clamp(30px,9vw,42px);font-weight:800;line-height:1.08;text-align:center}
+.face .hint{text-align:center;font-size:13px;color:var(--mut)}
+.face .def{font-size:19px;font-weight:600;line-height:1.4;margin:14px 0 0}
+.face .more{font-size:15px;color:var(--mut);margin:12px 0 0;line-height:1.5}
+.face .bt{font-size:15px;font-weight:800;color:var(--mut);margin-top:6px}
+.drag{transition:transform .3s ease}
+.swipe-l{box-shadow:inset 0 0 0 4px var(--bad),var(--sh)}
+.swipe-r{box-shadow:inset 0 0 0 4px var(--ok),var(--sh)}
+.fc-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;margin-top:16px}
+.fc-actions .btn{padding:0 12px;font-size:16px}
+.btn.red{background:#ff8f8f;box-shadow:0 4px 0 #d45a5a;color:#3a0610}
+.btn.green{background:#6be3a4;box-shadow:0 4px 0 #2fa96b;color:#032615}
+
+/* match */
+.mgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mt{min-height:74px;border-radius:16px;background:var(--card);color:var(--ink);padding:10px 12px;text-align:left;font-size:14px;line-height:1.3;box-shadow:0 4px 0 rgba(3,15,50,.22);transition:transform .15s,background .2s,box-shadow .15s,opacity .35s}
+.mt.term{font-weight:700;font-size:15px}
+.mt.sel{background:#fff7dd;color:#1b1400;box-shadow:0 4px 0 #c99a33,inset 0 0 0 2px var(--sand);transform:translateY(-2px)}
+.mt.done{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok);color:var(--ink);animation:pop .4s;pointer-events:none}
+.mt.gone{opacity:.25}
+.mt.wrong{background:var(--badbg);animation:shake .42s}
+
+/* results */
+.res{text-align:center;padding:10px 0}
+.ringw{width:190px;margin:6px auto 10px;position:relative}
+.ringw svg{width:100%;display:block;transform:rotate(-90deg)}
+.ringw .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:44px}
+.ringw .lbl small{display:block;font-size:14px;font-weight:600;color:rgba(255,255,255,.8);margin-top:-6px}
+#ringFg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.res h2{font-size:32px;font-weight:800}
+.res .sub{color:rgba(255,255,255,.85);margin:6px 0 18px}
+.miss{margin-top:18px;text-align:left}
+.miss h3{font-size:16px;margin-bottom:8px;color:rgba(255,255,255,.9)}
+.miss .card{padding:14px 16px;margin-bottom:8px;border-radius:16px}
+.miss b{font-size:16px}
+.miss p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+
+/* guide */
+.gsec{margin-bottom:22px;scroll-margin-top:80px}
+.ghead{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.ghead .sw{width:16px;height:16px;border-radius:5px;background:var(--c)}
+.ghead h2{font-size:24px;font-weight:800}
+.gsum{margin:0 0 10px;color:rgba(255,255,255,.82);font-size:15px}
+.gitem{background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:8px}
+.gitem h3{font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gitem .tag{font-size:12px;font-weight:700;color:var(--mut);background:var(--soft);border-radius:99px;padding:2px 8px}
+.gitem p{margin:6px 0 0;font-size:15px}
+.gitem p.x{color:var(--mut);font-size:14px}
+.gtitle{font-size:34px;font-weight:900;margin:6px 0 4px}
+.gintro{color:rgba(255,255,255,.82);margin:0 0 16px}
+.jump{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 18px;padding:0 16px 4px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.empty{text-align:center;padding:30px 10px}
+.empty p{color:rgba(255,255,255,.85)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button class="brand" id="homeBtn" aria-label="Fault Lines home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2c70e8" stroke="#fff" stroke-width="2"/><path d="M9 6l5 7-4 4 7 5-2 5" fill="none" stroke="#f7d27b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Fault Lines
+    </button>
+    <div class="pill" title="Points"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#f7d27b"/></svg><span id="hXp">0</span></div>
+    <div class="pill" title="Best streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff7a45"/></svg><span id="hBest">0</span></div>
+    <button class="icon-btn" id="sndBtn" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true" id="sndIc"></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view on" id="home">
+    <div class="hero">
+      <div class="globe-wrap"><div class="note">I told u to study last night</div><svg id="globe" viewBox="0 0 360 360" role="img" aria-label="Globe with pins on Sudan, Rwanda, South Africa, Kashmir, Xinjiang, Sri Lanka and Aceh"></svg></div>
+      <h1>Fault Lines</h1>
+      <p>Study ethnic and religious conflict around the world. Tap a pin or pick a game.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sKnown">0</b><span>mastered of <i id="sTotal" style="font-style:normal">0</i></span></div>
+      <div class="stat"><b id="sXp">0</b><span>points</span></div>
+      <div class="stat"><b id="sBest">0</b><span>best streak</span></div>
+    </div>
+    <div class="modes" id="modes"></div>
+    <p class="foot">Your progress saves on this device.</p>
+  </section>
+
+  <!-- QUIZ / WHERE -->
+  <section class="view" id="quiz">
+    <div class="top">
+      <button class="icon-btn" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="prog"><i id="qProg"></i></div>
+      <span class="streak" id="qStreak"></span>
+      <span class="count" id="qCount">1/10</span>
+    </div>
+    <div class="card qcard" id="qCard"></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="qFb"></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="view" id="flash">
+    <div class="top">
+      <button class="icon-btn" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="prog"><i id="fProg"></i></div>
+      <span class="count" id="fCount">1/26</span>
+    </div>
+    <div class="filters" id="fFilters"></div>
+    <div id="fBody"></div>
+  </section>
+
+  <!-- MATCH -->
+  <section class="view" id="match">
+    <div class="top">
+      <button class="icon-btn" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="prog"><i id="mProg"></i></div>
+      <span class="count" id="mTime">0:00</span>
+    </div>
+    <p style="margin:0 0 12px;color:rgba(255,255,255,.85);font-size:15px" id="mHint">Tap a term, then tap what it means.</p>
+    <div class="mgrid"><div class="mcol" id="mL"></div><div class="mcol" id="mR"></div></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="view" id="results">
+    <div class="res">
+      <div class="ringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#f7d27b" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="lbl"><div><span id="rPct">0</span><small id="rSmall">correct</small></div></div></div>
+      <h2 id="rTitle">Nice work</h2>
+      <p class="sub" id="rSub"></p>
+      <div class="row" id="rBtns"></div>
+      <div class="miss" id="rMiss"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="guide">
+    <div class="top" style="margin-bottom:6px">
+      <button class="icon-btn" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <h2 class="gtitle">Study guide</h2>
+    <p class="gintro">Every term, place and concept, grouped by where it happened.</p>
+    <div class="jump" id="gJump"></div>
+    <div id="gBody"></div>
+  </section>
+</main>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ---------- DATA ---------- */
+const REG = {
+  sl:{n:"Sri Lanka",c:"#ffa14a",o:"Sinhala Buddhist majority vs. Tamil Hindu minority. Civil war from 1983 to 2009.",p:[7.6,80.7]},
+  rw:{n:"Rwanda",c:"#5fd6a8",o:"Hutu majority vs. Tutsi minority. The 1994 genocide.",p:[-2,29.9]},
+  za:{n:"South Africa",c:"#ffd23f",o:"Apartheid, language and the 1976 Soweto student uprising.",p:[-26.2,27.9]},
+  sd:{n:"Sudan",c:"#ff7b7b",o:"North vs. south civil war (1983 to 2005) and the Lost Boys.",p:[8.2,33.9]},
+  ac:{n:"Aceh, Indonesia",s:"Aceh",c:"#36d1c4",o:"A fight for independence that ended in special autonomy.",p:[4.7,96.7]},
+  xj:{n:"Xinjiang, China",s:"Xinjiang",c:"#8ec9ff",o:"Uyghurs, Han Chinese migration and pressure to assimilate.",p:[41.5,85]},
+  km:{n:"Kashmir",c:"#f79ac0",o:"A mostly Muslim region claimed by both India and Pakistan.",p:[34,75.3]},
+  big:{n:"Big ideas",c:"#c6b8ff",o:"Words that show up in almost every conflict here."},
+  src:{n:"Sources of tension",c:"#d7dde8",o:"The four main reasons groups clash."}
+};
+const PLAY = ["sl","rw","za","sd","ac","xj","km"];
+const CATS = {term:"Term",place:"Place",src:"Source of tension",con:"Concept"};
+
+const C = [
+ {id:"afrikaans",t:"Afrikaans",k:"term",r:"za",s:"Dutch-based language tied to apartheid rulers",
+  d:"A language that grew out of Dutch, spoken by Afrikaners (descendants of Dutch settlers) in South Africa.",
+  x:"Under apartheid, many Black South Africans saw it as the language of their oppressors. A 1974 rule forcing Black schools to teach in it sparked the Soweto uprising."},
+ {id:"autonomy",t:"Autonomy",k:"term",r:"big",s:"Self-rule for a region inside a country",
+  d:"Self-government: the right of a region or group to run many of its own affairs while staying part of a larger country.",
+  x:"Aceh won special autonomy in 2005. Xinjiang is officially an “autonomous region,” but China's central government keeps tight control."},
+ {id:"assimilation",t:"Assimilation",k:"term",r:"big",s:"Being absorbed into the dominant culture",
+  d:"When a minority group is absorbed into the dominant culture and loses its own language, customs or religion, by choice or by force.",
+  x:"Critics say China pushes Uyghurs to assimilate into Han Chinese culture, for example by limiting the Uyghur language in schools."},
+ {id:"civilwar",t:"Civil war",k:"term",r:"big",s:"A war between groups in the same country",
+  d:"A war fought between groups inside the same country.",
+  x:"Examples on this list: Sri Lanka (1983 to 2009) and Sudan (1983 to 2005)."},
+ {id:"gam",t:"Free Aceh Movement",k:"term",r:"ac",s:"Rebels (GAM) who fought for Aceh's independence",
+  d:"GAM, a rebel group founded in 1976 that fought for Aceh's independence from Indonesia.",
+  x:"Fighting ended with the 2005 Helsinki peace deal, months after the 2004 tsunami. GAM gave up its weapons and its demand for independence, and Aceh got special autonomy."},
+ {id:"han",t:"Han Chinese",k:"term",r:"xj",s:"China's majority ethnic group",
+  d:"China's largest ethnic group, making up about 9 out of 10 people in China.",
+  x:"Millions of Han Chinese have moved into Xinjiang, which many Uyghurs see as a threat to their jobs, land and culture."},
+ {id:"hutu",t:"Hutu",k:"term",r:"rw",s:"Rwanda's majority ethnic group",
+  d:"The majority ethnic group in Rwanda, about 85% of the people.",
+  x:"In 1994, Hutu extremists led a genocide that killed about 800,000 people, mostly Tutsi, in about 100 days."},
+ {id:"parties",t:"Local political parties (Aceh)",k:"term",r:"ac",s:"Parties allowed to run only in Aceh",
+  d:"Political parties that run only in one province. The 2005 peace deal allowed them in Aceh, while everywhere else in Indonesia parties must be national.",
+  x:"Former GAM rebels formed the Aceh Party, moving from fighting to winning elections."},
+ {id:"lostboys",t:"Lost Boys",k:"term",r:"sd",s:"Sudanese boys who fled war on foot",
+  d:"About 20,000 boys, mostly Dinka and Nuer, who were separated from their families during Sudan's civil war and walked hundreds of miles to refugee camps.",
+  x:"They walked to camps in Ethiopia, then to Kakuma in Kenya. Thousands were later resettled in the U.S. Salva Dut from A Long Walk to Water was one of them."},
+ {id:"sharia",t:"Sharia law",k:"term",r:"ac",s:"Islamic law from the Quran and Muhammad",
+  d:"Islamic law, based on the Quran and the teachings of the Prophet Muhammad.",
+  x:"Aceh is the only province in Indonesia that uses Sharia law. In Sudan, the government's 1983 move to impose Sharia on the mostly non-Muslim south helped restart the civil war."},
+ {id:"sinhala",t:"Sinhala",k:"term",r:"sl",s:"Sri Lanka's Buddhist majority group and language",
+  d:"The majority ethnic group of Sri Lanka (about 75%), mostly Buddhist. Sinhala is also the name of their language.",
+  x:"The 1956 “Sinhala Only Act” made Sinhala the only official language, which angered Tamils and pushed the country toward war."},
+ {id:"soweto",t:"Soweto Riots",k:"term",r:"za",s:"1976 student protest against Afrikaans in school",
+  d:"A 1976 uprising in which thousands of Black students in Soweto, South Africa, protested being forced to learn in Afrikaans. Police opened fire on them.",
+  x:"It began on June 16, 1976. Hundreds were killed, including student Hector Pieterson, whose photo shocked the world. June 16 is now Youth Day in South Africa."},
+ {id:"tamil",t:"Tamil",k:"term",r:"sl",s:"Sri Lanka's mostly Hindu minority group",
+  d:"A minority ethnic group in Sri Lanka, mostly Hindu, living mainly in the north and east. Tamil is also their language.",
+  x:"Tamils felt shut out of jobs and universities after Sinhala became the only official language."},
+ {id:"tigers",t:"Tamil Tigers",k:"term",r:"sl",s:"Rebels (LTTE) who fought for a separate Tamil state",
+  d:"The LTTE, a rebel group that fought the government from 1983 to 2009 to create a separate Tamil country called Tamil Eelam.",
+  x:"They were known for suicide bombings and for using child soldiers. The Sri Lankan army defeated them in 2009, ending the civil war."},
+ {id:"tutsi",t:"Tutsi",k:"term",r:"rw",s:"Rwanda's minority group, targeted in 1994",
+  d:"The minority ethnic group in Rwanda (about 14%), favored by the Belgian colonial rulers.",
+  x:"Belgium put ethnicity on ID cards, deepening the divide. Tutsi were the main target of the 1994 genocide."},
+ {id:"uyghur",t:"Uyghur",k:"term",r:"xj",s:"Turkic-speaking Muslim group in northwest China",
+  d:"A Turkic-speaking, mostly Muslim ethnic group native to Xinjiang in northwest China.",
+  x:"Since about 2017, China has held large numbers of Uyghurs in camps. China calls them job training centers to fight extremism; human rights groups and many governments call it mass detention."},
+ {id:"aceh",t:"Aceh",k:"place",r:"ac",s:"Province on the tip of Sumatra, Indonesia",
+  d:"A province on the northern tip of the island of Sumatra in Indonesia, known for its strong Islamic traditions and natural gas.",
+  x:"The 2004 Indian Ocean tsunami hit Aceh hardest, killing more than 100,000 people there."},
+ {id:"gilo",t:"Gilo River",k:"place",r:"sd",s:"River the Lost Boys crossed in 1991",
+  d:"A river on the border of Ethiopia and Sudan. In 1991 the Lost Boys were forced out of the Ethiopian camps and had to cross it under gunfire; many drowned or were attacked by crocodiles.",
+  x:"After the crossing, the survivors walked on to the Kakuma refugee camp in Kenya."},
+ {id:"xinjiang",t:"Xinjiang",k:"place",r:"xj",s:"China's huge northwest region, home of the Uyghurs",
+  d:"China's largest region, in the far northwest, home to most Uyghurs. Officially called the Xinjiang Uyghur Autonomous Region.",
+  x:"It is rich in oil, gas, coal and cotton. Spelling tip: Xinjiang, said “shin-jyahng.”"},
+ {id:"ethnicity",t:"Ethnicity",k:"src",r:"src",s:"Shared ancestry, culture and history",
+  d:"A group identity based on shared ancestry, culture and history. Clashes happen when one group holds power over another.",
+  x:"Examples: Hutu vs. Tutsi, Sinhala vs. Tamil, Uyghur vs. Han Chinese."},
+ {id:"language",t:"Language",k:"src",r:"src",s:"Fights over which language rules",
+  d:"Tension over which language is official or used in schools and government jobs.",
+  x:"Examples: the Sinhala Only Act in Sri Lanka, Afrikaans in Soweto schools, Mandarin replacing Uyghur in Xinjiang schools."},
+ {id:"religion",t:"Religion",k:"src",r:"src",s:"Different beliefs, or religion in the law",
+  d:"Tension between groups with different beliefs, or over how much religion should shape the law.",
+  x:"Examples: Buddhist Sinhala vs. Hindu Tamils, Muslim north vs. Christian south in Sudan, Hindus vs. Muslims in Kashmir, Sharia in Aceh."},
+ {id:"resources",t:"Resources",k:"src",r:"src",s:"Fights over land, water, oil and gas",
+  d:"Tension over valuable things like land, water, oil, gas or minerals, and over who gets the profits.",
+  x:"Examples: Aceh's natural gas, oil in southern Sudan, Xinjiang's oil and gas, the rivers that flow out of Kashmir."},
+ {id:"kashmir",t:"Politics and religion in Jammu and Kashmir",k:"con",r:"km",s:"Muslim-majority region India and Pakistan both claim",
+  d:"A mostly Muslim region claimed by both India and Pakistan since 1947, when its Hindu ruler chose to join India.",
+  x:"India and Pakistan have fought several wars over it, and a cease-fire line called the Line of Control splits it. An armed revolt against Indian rule began in 1989, and in 2019 India took away the region's special self-rule (Article 370)."},
+ {id:"uyhan",t:"Cultural differences of Uyghurs and Han Chinese",k:"con",r:"xj",s:"Turkic Muslim culture vs. Mandarin-speaking majority",
+  d:"Uyghurs speak a Turkic language, are mostly Muslim and share Central Asian customs and food. Han Chinese speak Mandarin and are mostly non-religious, with Confucian traditions.",
+  x:"Han migration, limits on Islam (like mosques and fasting) and Mandarin-only schooling make many Uyghurs feel their culture is being erased."},
+ {id:"acehauto",t:"Struggles in Aceh over autonomy",k:"con",r:"ac",s:"30-year fight that ended in special self-rule",
+  d:"A nearly 30-year fight (1976 to 2005) over independence, Islam and gas profits that ended with special self-rule: its own Sharia law, local parties and 70% of its oil and gas money.",
+  x:"Many Acehnese were angry that profits from their natural gas went to the government in Jakarta. The 2004 tsunami helped push both sides to make peace."}
+];
+
+const CLUES = [
+ ["sl","An island south of India where a Buddhist majority and a Hindu minority clashed"],
+ ["sl","A 1956 law made one group's language the only official one"],
+ ["sl","Rebels wanted an independent homeland called Eelam"],
+ ["sl","A civil war that lasted from 1983 to 2009"],
+ ["rw","About 800,000 people were killed in about 100 days in 1994"],
+ ["rw","Belgian colonizers put each person's ethnic group on their ID card"],
+ ["rw","Hutu extremists targeted the Tutsi minority"],
+ ["za","Students marched on June 16, 1976"],
+ ["za","The apartheid government forced Black schools to teach in Afrikaans"],
+ ["za","June 16 is now celebrated as Youth Day here"],
+ ["sd","Boys walked to refugee camps in Ethiopia and then Kenya"],
+ ["sd","A mostly Muslim north fought a mostly Christian and traditional-faith south"],
+ ["sd","Refugees were forced across the Gilo River in 1991"],
+ ["sd","Its south broke away and became its own country in 2011"],
+ ["ac","Rebels signed a peace deal in Helsinki in 2005"],
+ ["ac","The only province in its country that uses Sharia law"],
+ ["ac","The 2004 Indian Ocean tsunami killed more than 100,000 people here"],
+ ["ac","Gets to keep 70% of its oil and gas money"],
+ ["xj","Turkic-speaking Muslims vs. the country's majority group"],
+ ["xj","Officially an “autonomous region,” but tightly controlled by Beijing"],
+ ["xj","Reports of mass detention camps since about 2017"],
+ ["km","Claimed by both India and Pakistan since 1947"],
+ ["km","Split by a cease-fire line called the Line of Control"],
+ ["km","A Hindu ruler joined India even though most people were Muslim"],
+ ["km","India removed its special self-rule in 2019"]
+];
+
+/* ---------- STATE ---------- */
+const KEY = "faultlines-v1";
+const fresh = () => ({xp:0,best:0,known:[],missed:[],sound:true});
+let S = fresh();
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} paintHeader(); };
+window.claude?.hot?.snapshot?.(() => ({S}));
+
+const $ = s => document.querySelector(s);
+const byId = id => C.find(c => c.id === id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const addU = (arr, v) => { if (!arr.includes(v)) arr.push(v); };
+const rem = (arr, v) => { const i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const chip = r => `<span class="chip" style="--c:${REG[r].c}">${REG[r].s || REG[r].n}</span>`;
+const kindChip = k => `<span class="chip" style="--c:var(--soft);color:var(--mut)">${CATS[k]}</span>`;
+
+/* ---------- SOUND ---------- */
+let ac;
+function tone(notes, type = "sine", vol = .08) {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    let t = ac.currentTime;
+    for (const [f, d] of notes) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .7;
+    }
+  } catch (e) {}
+}
+const sOk = () => tone([[660,.12],[880,.18]], "triangle", .09);
+const sBad = () => tone([[220,.16],[170,.22]], "sawtooth", .045);
+const sWin = () => tone([[523,.12],[659,.12],[784,.12],[1047,.3]], "triangle", .09);
+const sTap = () => tone([[520,.06]], "sine", .05);
+function paintSound() {
+  $("#sndIc").innerHTML = S.sound
+    ? '<path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    : '<path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+  $("#sndBtn").setAttribute("aria-label", S.sound ? "Sound on" : "Sound off");
+}
+
+/* ---------- FX ---------- */
+const fx = $("#fx"), fctx = fx.getContext("2d");
+let parts = [], fxOn = false;
+function confetti(n = 120) {
+  if (reduce) return;
+  const dpr = devicePixelRatio || 1;
+  fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; fctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols = ["#f7d27b","#ff5a4f","#36d1c4","#8ec9ff","#f79ac0","#5fd6a8","#ffffff"];
+  for (let i = 0; i < n; i++) parts.push({x:innerWidth/2 + (Math.random()-.5)*80, y:innerHeight*.35, vx:(Math.random()-.5)*12, vy:-Math.random()*13-4, s:Math.random()*7+4, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[i%cols.length], life:0});
+  if (!fxOn) { fxOn = true; requestAnimationFrame(stepFx); }
+}
+function stepFx() {
+  fctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life < 150 && p.y < innerHeight + 30);
+  for (const p of parts) {
+    p.life++; p.vy += .38; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    fctx.save(); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle = p.c; fctx.globalAlpha = Math.max(0, 1 - p.life/150);
+    fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); fctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(stepFx); else { fxOn = false; fctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+function floatText(el, txt) {
+  const b = el.getBoundingClientRect(), d = document.createElement("div");
+  d.className = "plus"; d.textContent = txt; d.style.left = (b.right - 60) + "px"; d.style.top = (b.top + 10) + "px";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 850);
+}
+function combo(txt) {
+  const d = document.createElement("div"); d.className = "combo"; d.textContent = txt;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 950);
+}
+
+/* ---------- HEADER / HOME ---------- */
+function paintHeader() {
+  $("#hXp").textContent = S.xp; $("#hBest").textContent = S.best;
+  $("#sXp").textContent = S.xp; $("#sBest").textContent = S.best;
+  $("#sKnown").textContent = S.known.filter(byId).length; $("#sTotal").textContent = C.length;
+}
+const ICON = {
+  flash:'<rect x="4" y="5" width="13" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3h9a3 3 0 0 1 3 3v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  quiz:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>',
+  match:'<rect x="3" y="4" width="7" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7h3a2 2 0 0 1 2 2v5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  where:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>',
+  redo:'<path d="M4 12a8 8 0 1 0 2.5-5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20a2 2 0 0 0 2 1h13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h7M8 11h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+function paintHome() {
+  paintHeader();
+  const m = S.missed.filter(byId).length;
+  const tiles = [
+    ["flash","Flashcards","Flip, then swipe right if you knew it","#fff2cc","#a36b00"],
+    ["quiz","Quiz","10 multiple-choice questions","#dceaff","#1857d0"],
+    ["match","Match","Pair each term with its meaning","#d9f7ec","#0b8a5b"],
+    ["where","Where in the world?","Pick the conflict each clue belongs to","#ffe1e6","#c8233c"],
+    ["fix","Fix my mistakes", m ? `${m} to review` : "Nothing to review yet","#ede6ff","#6a46d8"],
+    ["guide","Study guide","Everything on one page","#e6ecf5","#34466b"]
+  ];
+  $("#modes").innerHTML = tiles.map(([id,t,p,bg,fg]) =>
+    `<button class="tile" data-mode="${id}" ${id==="fix"&&!m?"disabled":""}>
+      ${id==="fix"&&m?`<span class="badge">${m}</span>`:""}
+      <span class="ic" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24">${ICON[id==="fix"?"redo":id==="guide"?"book":id]}</svg></span>
+      <span><h3>${t}</h3><p>${p}</p></span></button>`).join("");
+}
+
+/* ---------- GLOBE ---------- */
+const LAND = [
+ [[35.8,-5.9],[35.2,-2],[36.8,3],[37.1,10.2],[36.5,11],[34.5,10.5],[33.5,11],[32.8,13.2],[30.4,19],[32.8,22],[31.6,25.2],[31.3,29.8],[31.2,32.3],[29.9,32.6],[27.3,33.7],[24,35.6],[22,36.9],[18.5,38.5],[15.6,39.5],[12.6,43.2],[11.5,43.3],[10.4,44.5],[11.8,51.2],[9.5,50.9],[5,48],[2,45.3],[-1.7,41.6],[-4.5,39.3],[-7,39.5],[-10.3,40.4],[-15,40.7],[-17.8,36.9],[-19.8,34.8],[-21.5,35.4],[-24.5,35.5],[-25.9,32.7],[-28.8,32.1],[-33,27.9],[-34,25.6],[-34.4,21.5],[-34.8,20],[-34.3,18.4],[-31.5,18.2],[-28.6,16.5],[-22.9,14.5],[-17.3,11.8],[-12.3,13.6],[-8.8,13.3],[-5.9,12.2],[-4.7,11.8],[-1.5,9.3],[1,9.4],[3.8,9.7],[4.4,8.4],[4.3,6.1],[6.4,3.4],[5.6,-.2],[5,-1.9],[4.4,-7.5],[6.3,-10.8],[7.5,-13],[9.5,-13.7],[11,-15.2],[12.4,-16.8],[14.7,-17.4],[16.5,-16.3],[20.8,-17.1],[23.7,-15.9],[26.1,-14.5],[27.9,-13],[28.8,-10.5],[30.4,-9.6],[32.3,-9.3],[33.6,-7.6]],
+ [[31.2,32.3],[29.9,32.6],[28,34.4],[29.5,34.9],[27,35.7],[24,38],[21.5,39.1],[18,41.5],[15,42.8],[12.7,43.5],[13.3,45.5],[14.5,49],[15.8,52.2],[17,55],[19,57.7],[22.5,59.8],[24,57],[26.2,56.4],[24.4,54.5],[24,52],[25.8,51.5],[26.5,50],[28.5,48.5],[30,48],[29.5,50.5],[27,54],[26.8,56.3],[25.6,57.5],[25.3,61.6],[25,66.6],[23.5,68.2],[21,72.6],[18.9,72.8],[15.5,73.8],[12.8,74.8],[10,76.2],[8.1,77.5],[9.3,78.6],[10.3,79.8],[13,80.3],[15.8,80.9],[17.7,83.3],[19.8,85.8],[21.6,87.2],[22,89],[22.7,91],[21,92.2],[18,94.3],[16,94.4],[16.5,97.6],[13,98.4],[9.9,98.5],[7.8,98.3],[6.4,100.1],[3,101.3],[1.4,103.8],[2.5,103.8],[5.3,103.2],[7,100.6],[9.1,99.3],[12.6,99.9],[13.4,100.9],[12.5,102],[10.5,104],[8.7,104.8],[10.4,106.7],[11.9,109.2],[15.5,108.8],[18.3,106.5],[20.7,106.7],[21.5,108.5],[21.6,109.8],[22.3,113.5],[23,116.5],[25,119.3],[27.5,120.7],[30.5,122],[32,121],[34.5,119.5],[36.9,122.5],[37.6,120.8],[38.9,117.6],[40.8,121.5],[39.7,124.3],[37.5,126.5],[34.8,126.4],[35.1,129.1],[38.5,128.3],[41.4,129.7],[42.9,132],[46.5,138],[50,140.5],[53.5,141.2],[59.3,143],[59.5,150],[62,164],[66,171],[69.5,170],[70.7,160],[72,150],[72.8,140],[71.5,128],[73.5,113],[76.5,104],[73,86],[72.5,80.5],[68.5,73],[69,67],[68.3,55],[67.8,44],[66,40],[69,33],[70.5,25],[69.8,18],[63,8],[59,5.5],[58,8],[56,8],[53.5,8.5],[53,4.8],[51,2],[49.6,-1.3],[48.5,-4.7],[46.5,-1.5],[43.4,-1.8],[43.4,-8.2],[42,-8.9],[38.7,-9.4],[37,-8.9],[36,-5.6],[36.7,-2],[38.5,-.2],[41,1],[42.5,3.2],[43.3,5.4],[44.4,8.9],[41.9,12.2],[40.6,14.4],[38,15.7],[39.9,18.4],[41.6,15.9],[44,12.6],[45.6,13.7],[42.6,18.2],[40.4,19.4],[38.3,21.1],[36.8,22.4],[38,24],[40.6,22.9],[40.9,26],[40,26.2],[38.4,26.3],[37,27.3],[36.6,29],[36.2,30.5],[36.7,32],[36,34],[36.6,35.6],[34.5,35.9],[33,35.1],[31.6,34.5]],
+ [[-12,49.3],[-16,50],[-25,47],[-25.5,45],[-21,43.5],[-16,44.5]],
+ [[9.8,80],[8.5,81.3],[7,81.9],[6,81],[6,80.1],[7.5,79.8]],
+ [[5.6,95.3],[5.2,97.5],[2.5,100],[1,102.5],[-1,104.5],[-3,106],[-5.9,105.8],[-5.5,104.5],[-3,102],[0,99.5],[2.5,97],[4.5,95.8]],
+ [[-6,106],[-6.5,111],[-7,114.5],[-8.6,114.5],[-8.2,110],[-7.5,106.5]],
+ [[7,116.8],[4,118.5],[1,119],[-3,116],[-4,114.5],[-3,111],[-1.5,110],[1.5,109],[4.5,114],[6,116]],
+ [[-.8,131],[-2.5,134],[-1.5,138],[-2.6,141],[-6,147.5],[-10.6,150.5],[-8,143],[-9,141],[-8,138.5],[-4,135],[-4,132.5]],
+ [[-12,130.8],[-11,136],[-14.5,135.5],[-12,141.5],[-17,141],[-19,146.5],[-25,153],[-33,151.5],[-38,146],[-38,140],[-35,137],[-32,133],[-34,123],[-34.5,115],[-27,113.5],[-21.5,114],[-20,119],[-15,125],[-14,129]],
+ [[31,130.5],[33.9,130.9],[35.5,133],[37,136.8],[38.5,139.5],[41.4,140],[45.5,141.9],[43.3,145.5],[41.9,143.2],[40.5,141.7],[38.3,141.5],[35,140],[34.5,137],[33.5,135.5],[32.8,132.5]],
+ [[18.5,120.9],[16,120.3],[14,120.6],[13.5,124],[14.5,122.5],[16.5,122.2]],
+ [[9.8,125.5],[7,126.6],[6,125],[7,122],[8.5,123.5]],
+ [[50.1,-5.7],[51.4,1.4],[53,.3],[55.9,-2],[57.7,-1.9],[58.6,-3],[58.5,-5],[56,-6.2],[54.6,-3.6],[53.3,-3],[51.6,-5.1]],
+ [[52,-10],[54.3,-10],[55.3,-7.3],[54,-6],[52.2,-6.3],[51.5,-9.5]],
+ [[25,121.5],[22,120.7],[23,120.1]]
+];
+function drawGlobe() {
+  const svg = $("#globe"), cx = 180, cy = 182, R = 146, D = Math.PI/180, L0 = 60, P0 = 10*D;
+  const pr = (lat, lon) => {
+    const f = lat*D, l = (lon-L0)*D;
+    let x = Math.cos(f)*Math.sin(l), y = Math.cos(P0)*Math.sin(f) - Math.sin(P0)*Math.cos(f)*Math.cos(l);
+    const vis = Math.sin(P0)*Math.sin(f) + Math.cos(P0)*Math.cos(f)*Math.cos(l) >= 0;
+    if (!vis) { const m = Math.hypot(x,y) || 1; x /= m; y /= m; }
+    return [cx + R*x, cy - R*y, vis];
+  };
+  const line = pts => { let d = "", pen = false; for (const [la,lo] of pts) { const [x,y,v] = pr(la,lo); if (v) { d += (pen?"L":"M") + x.toFixed(1) + " " + y.toFixed(1); pen = true; } else pen = false; } return d; };
+  let g = "";
+  for (let lo = -180; lo < 180; lo += 20) { const p = []; for (let la = -90; la <= 90; la += 4) p.push([la,lo]); g += line(p); }
+  for (let la = -60; la <= 80; la += 20) { const p = []; for (let lo = -180; lo <= 180; lo += 4) p.push([la,lo]); g += line(p); }
+  const land = LAND.map(poly => "M" + poly.map(([a,b]) => pr(a,b).slice(0,2).map(n => n.toFixed(1)).join(" ")).join("L") + "Z").join("");
+  const lab = {sd:[-10,-10,"end"],rw:[-10,6,"end"],za:[-10,4,"end"],km:[-10,-6,"end"],xj:[10,-8,"start"],sl:[0,22,"middle"],ac:[10,4,"start"]};
+  const pins = PLAY.map(k => { const [x,y] = pr(...REG[k].p), [dx,dy,an] = lab[k];
+    return `<g class="pin" data-pin="${k}" role="button" tabindex="0" aria-label="${REG[k].n}">
+      <circle cx="${x}" cy="${y}" r="16" fill="transparent"/>
+      <circle class="ring" cx="${x}" cy="${y}" r="6" fill="${REG[k].c}" style="animation-delay:${PLAY.indexOf(k)*.3}s"/>
+      <circle cx="${x}" cy="${y}" r="5.5" fill="${REG[k].c}" stroke="#fff" stroke-width="2"/>
+      <text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${REG[k].s || REG[k].n}</text></g>`; }).join("");
+  svg.innerHTML = `<defs>
+      <radialGradient id="oc" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4f93ff"/><stop offset=".6" stop-color="#2463d6"/><stop offset="1" stop-color="#0d3a94"/></radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset=".78" stop-color="#7fb2ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fb2ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="shade" cx="35%" cy="30%" r="80%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#001033" stop-opacity=".45"/></radialGradient>
+      <clipPath id="gc"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>
+    <circle cx="${cx}" cy="${cy}" r="${R+20}" fill="url(#glow)"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#oc)"/>
+    <g clip-path="url(#gc)"><path d="${g}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".8"/>
+    <path d="${land}" fill="#f7d27b" stroke="#e6b85a" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#shade)"/></g>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>${pins}`;
+}
+
+/* ---------- ROUTING ---------- */
+let timerId = 0, advId = 0;
+function show(id) {
+  clearInterval(timerId); clearTimeout(advId);
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  scrollTo(0,0);
+  if (id === "home") paintHome();
+}
+function startMode(m, opt) {
+  sTap();
+  if (m === "flash") startFlash(opt || "all");
+  else if (m === "quiz") startQuiz("quiz");
+  else if (m === "fix") startQuiz("fix");
+  else if (m === "where") startQuiz("where");
+  else if (m === "match") startMatch();
+  else if (m === "guide") { paintGuide(); show("guide"); if (opt) setTimeout(() => document.getElementById("g-" + opt)?.scrollIntoView({behavior: reduce ? "auto" : "smooth"}), 60); }
+}
+
+/* ---------- QUIZ ENGINE (quiz, fix, where) ---------- */
+let Q = null;
+function distract(c, n, field) {
+  const same = shuffle(C.filter(o => o.id !== c.id && o.k === c.k));
+  const other = shuffle(C.filter(o => o.id !== c.id && o.k !== c.k));
+  return same.concat(other).slice(0, n);
+}
+function mkQ(c, type) {
+  const pool = shuffle([c, ...distract(c, 3)]);
+  if (type === "def") return {card:c, kind:"Which term matches this?", prompt:c.d, big:false,
+    opts: pool.map(o => ({label:o.t, ok:o.id === c.id})), fact:c.x};
+  return {card:c, kind:"What does this mean?", prompt:c.t, big:true,
+    opts: pool.map(o => ({label:o.s, ok:o.id === c.id})), fact:c.d};
+}
+function startQuiz(mode) {
+  let qs = [];
+  if (mode === "quiz") qs = shuffle(C).slice(0,10).map((c,i) => mkQ(c, i % 2 ? "term" : "def"));
+  else if (mode === "fix") qs = shuffle(S.missed.map(byId).filter(Boolean)).slice(0,10).map(c => mkQ(c, Math.random() < .5 ? "def" : "term"));
+  else {
+    const items = shuffle([...CLUES.map(([r,q]) => ({r, q})), ...C.filter(c => PLAY.includes(c.r)).map(c => ({r:c.r, q:c.t, card:c}))]).slice(0,10);
+    qs = items.map(it => ({card:it.card, kind: it.card ? "Which conflict does this belong to?" : "Where in the world?", prompt:it.q, big:!!it.card, grid:true,
+      opts: PLAY.map(k => ({label:REG[k].n, ok:k === it.r, r:k})), fact: it.card ? it.card.s.charAt(0).toUpperCase() + it.card.s.slice(1) + "." : REG[it.r].o}));
+  }
+  if (!qs.length) { show("home"); return; }
+  Q = {mode, qs, i:0, score:0, streak:0, best:0, xp:0, wrong:[]};
+  show("quiz"); paintQ();
+}
+function paintQ() {
+  const q = Q.qs[Q.i];
+  $("#qProg").style.width = (Q.i / Q.qs.length * 100) + "%";
+  $("#qCount").textContent = `${Q.i+1}/${Q.qs.length}`;
+  paintStreak();
+  $("#qCard").innerHTML = `<div class="kind">${q.kind}</div>
+    <div class="prompt${q.big?" big":""}">${q.prompt}</div>
+    ${q.card && Q.mode !== "where" ? `<div class="chips">${kindChip(q.card.k)}</div>` : ""}`;
+  $("#qCard").style.animation = "none"; void $("#qCard").offsetWidth; $("#qCard").style.animation = reduce ? "" : "vin .35s ease";
+  const box = $("#qOpts"); box.className = "opts" + (q.grid ? " grid2" : "");
+  box.innerHTML = q.opts.map((o,i) => `<button class="opt" data-i="${i}">${q.grid ? `<span class="dot" style="--c:${REG[o.r].c}"></span>` : `<span class="k">${"ABCD"[i]}</span>`}<span>${o.label}</span></button>`).join("");
+  $("#qFb").innerHTML = "";
+  Q.locked = false;
+}
+function paintStreak() {
+  const el = $("#qStreak");
+  el.innerHTML = Q.streak >= 2 ? `<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff7a45"/></svg>${Q.streak}` : "";
+  el.classList.remove("hot"); void el.offsetWidth; if (Q.streak >= 2) el.classList.add("hot");
+}
+function answer(btn) {
+  if (Q.locked) return; Q.locked = true;
+  const q = Q.qs[Q.i], o = q.opts[+btn.dataset.i], all = [...document.querySelectorAll("#qOpts .opt")];
+  if (o.ok) {
+    Q.score++; Q.streak++; Q.best = Math.max(Q.best, Q.streak);
+    const gain = 10 + Math.min(Q.streak - 1, 5) * 2; Q.xp += gain; S.xp += gain;
+    if (Q.streak > S.best) S.best = Q.streak;
+    if (q.card) { addU(S.known, q.card.id); rem(S.missed, q.card.id); }
+    save(); btn.classList.add("right"); all.forEach(b => b !== btn && b.classList.add("dim"));
+    sOk(); floatText(btn, "+" + gain); paintStreak();
+    if (Q.streak === 3) combo("3 in a row!"); else if (Q.streak === 5) combo("On fire!"); else if (Q.streak === 8) combo("Unstoppable!"); else if (Q.streak === 10) combo("Perfect run!");
+    $("#qFb").innerHTML = `<div class="fb ok"><h3>Correct!</h3><p>${q.fact}</p></div><button class="btn full" id="qNext">Next</button>`;
+    advId = setTimeout(next, 2600);
+  } else {
+    Q.streak = 0; paintStreak();
+    if (q.card) { addU(S.missed, q.card.id); rem(S.known, q.card.id); Q.wrong.push(q.card.id); }
+    else Q.wrong.push(null);
+    save(); btn.classList.add("wrong"); sBad();
+    all.forEach((b,i) => { if (q.opts[i].ok) b.classList.add("right"); else if (b !== btn) b.classList.add("dim"); });
+    if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+    const right = q.opts.find(x => x.ok).label;
+    $("#qFb").innerHTML = `<div class="fb no"><h3>Not quite</h3><p><b>Answer: ${right}.</b> ${q.fact}</p></div><button class="btn full" id="qNext">Next</button>`;
+  }
+  setTimeout(() => $("#qNext")?.scrollIntoView({block:"nearest", behavior: reduce ? "auto" : "smooth"}), 50);
+}
+function next() {
+  clearTimeout(advId);
+  if (!Q) return;
+  Q.i++;
+  if (Q.i >= Q.qs.length) { $("#qProg").style.width = "100%"; return results(Q.score, Q.qs.length, "correct", Q.mode); }
+  paintQ(); scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
+}
+
+/* ---------- RESULTS ---------- */
+function results(got, total, label, mode, extra = "") {
+  show("results");
+  const pct = Math.round(got / total * 100);
+  $("#rPct").textContent = `${got}/${total}`; $("#rSmall").textContent = label;
+  const fg = $("#ringFg"); fg.style.strokeDashoffset = 326.7;
+  requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = 326.7 * (1 - got/total); }));
+  const [title, sub] = pct === 100 ? ["Perfect!", "You nailed every one."] : pct >= 80 ? ["Great job!", "Almost there. Review the few you missed."] : pct >= 50 ? ["Good effort", "A couple more rounds and you'll have it."] : ["Keep going", "Try Flashcards first, then come back."];
+  $("#rTitle").textContent = title;
+  $("#rSub").textContent = (extra ? extra + " " : "") + (Q && mode !== "match" ? `+${Q.xp} points · best streak ${Q.best}. ` : "") + sub;
+  const m = S.missed.filter(byId).length;
+  $("#rBtns").innerHTML = `<button class="btn" data-mode="${mode}">Play again</button>${m ? `<button class="btn ghost" data-mode="fix">Fix ${m} mistake${m>1?"s":""}</button>` : ""}<button class="btn ghost" data-home>Home</button>`;
+  const missed = mode === "match" ? [] : [...new Set((Q?.wrong || []).filter(Boolean))].map(byId);
+  $("#rMiss").innerHTML = missed.length ? `<h3>Review these</h3>` + missed.map(c => `<div class="card"><b>${c.t}</b> ${chip(c.r)}<p>${c.d}</p></div>`).join("") : "";
+  if (pct >= 80) { sWin(); confetti(pct === 100 ? 180 : 110); }
+}
+
+/* ---------- FLASHCARDS ---------- */
+let F = null;
+function startFlash(filter) {
+  const deck = filter === "all" ? C : filter === "miss" ? S.missed.map(byId).filter(Boolean) : C.filter(c => c.r === filter);
+  F = {filter, deck: shuffle(deck), i:0, back:false, got:0, learn:0};
+  show("flash"); paintFilters(); paintFlash();
+}
+function paintFilters() {
+  const list = [["all","All",null], ...(S.missed.length ? [["miss","My mistakes",null]] : []), ...["big","src",...PLAY].map(k => [k, REG[k].s || REG[k].n, REG[k].c])];
+  $("#fFilters").innerHTML = list.map(([k,n,c]) => `<button class="fchip${F.filter===k?" on":""}" data-filter="${k}">${c?`<span class="dot" style="--c:${c}"></span>`:""}${n}</button>`).join("");
+}
+function paintFlash() {
+  const n = F.deck.length;
+  $("#fProg").style.width = (n ? F.i / n * 100 : 0) + "%";
+  $("#fCount").textContent = n ? `${Math.min(F.i+1,n)}/${n}` : "0/0";
+  if (F.i >= n) {
+    $("#fBody").innerHTML = `<div class="card empty" style="color:var(--ink)"><h2 style="font-size:28px">Deck done!</h2><p style="color:var(--mut)">${F.got} known · ${F.learn} still learning</p>
+      <div class="row" style="margin-top:14px"><button class="btn" data-filter="${F.filter}">Go again</button>${S.missed.length?`<button class="btn" style="background:#ede6ff;box-shadow:0 4px 0 #a993f0" data-mode="fix">Quiz my mistakes</button>`:""}</div></div>`;
+    if (F.got && !F.learn) { sWin(); confetti(90); }
+    return;
+  }
+  const c = F.deck[F.i];
+  $("#fBody").innerHTML = `<div class="stage"><div class="flip${F.back?" back":""}" id="flipper">
+      <div class="face a"><div class="chips">${chip(c.r)}${kindChip(c.k)}</div><div class="term">${c.t}</div><div class="hint">Tap to flip · swipe right if you knew it</div></div>
+      <div class="face b"><div class="chips">${chip(c.r)}</div><div class="bt">${c.t}</div><p class="def">${c.d}</p><p class="more">${c.x}</p></div>
+    </div></div>
+    <div class="fc-actions">
+      <button class="btn ghost" id="fPrev" aria-label="Previous card" ${F.i?"":"disabled"} style="width:52px;padding:0"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn red" id="fLearn">Still learning</button>
+      <button class="btn green" id="fGot">Got it</button>
+    </div>`;
+  bindSwipe($("#flipper"));
+}
+function flipCard() { F.back = !F.back; $("#flipper")?.classList.toggle("back", F.back); sTap(); }
+function markCard(got) {
+  const c = F.deck[F.i]; if (!c) return;
+  if (got) { F.got++; addU(S.known, c.id); rem(S.missed, c.id); S.xp += 2; sOk(); }
+  else { F.learn++; addU(S.missed, c.id); rem(S.known, c.id); sBad(); }
+  save();
+  const fl = $("#flipper");
+  if (fl && !reduce) { fl.style.transition = "transform .28s ease, opacity .28s"; fl.style.transform = `translateX(${got?120:-120}%) rotate(${got?12:-12}deg)${F.back?" rotateY(180deg)":""}`; fl.style.opacity = "0"; }
+  setTimeout(() => { F.i++; F.back = false; paintFlash(); }, reduce ? 0 : 240);
+}
+function bindSwipe(el) {
+  let sx = 0, dx = 0, down = false, moved = false;
+  el.addEventListener("pointerdown", e => { down = true; moved = false; sx = e.clientX; dx = 0; el.style.transition = "none"; });
+  el.addEventListener("pointermove", e => {
+    if (!down) return; dx = e.clientX - sx;
+    if (Math.abs(dx) > 8) { moved = true; try { el.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (moved) { el.style.transform = `translateX(${dx}px) rotate(${dx/22}deg)${F.back?" rotateY(180deg)":""}`;
+      el.querySelectorAll(".face").forEach(f => { f.classList.toggle("swipe-r", dx > 60); f.classList.toggle("swipe-l", dx < -60); }); }
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) { el.style.transition = ""; el.style.transform = ""; flipCard(); return; }
+    if (dx > 90) markCard(true); else if (dx < -90) markCard(false);
+    else { el.style.transition = ""; el.style.transform = ""; el.querySelectorAll(".face").forEach(f => f.classList.remove("swipe-l","swipe-r")); }
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", () => { moved = true; dx = 0; end(); });
+}
+
+/* ---------- MATCH ---------- */
+let M = null;
+function startMatch() {
+  const deck = shuffle(C);
+  M = {rounds:[deck.slice(0,5), deck.slice(5,10), deck.slice(10,15)], r:0, sel:null, done:0, firstTry:0, tries:{}, t0:Date.now()};
+  show("match"); paintMatch();
+  timerId = setInterval(tick, 500); tick();
+}
+function tick() { const s = Math.floor((Date.now() - M.t0)/1000); $("#mTime").textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function paintMatch() {
+  const set = M.rounds[M.r];
+  $("#mProg").style.width = (M.done / 15 * 100) + "%";
+  $("#mHint").textContent = `Round ${M.r+1} of 3 · tap a term, then what it means.`;
+  $("#mL").innerHTML = shuffle(set).map(c => `<button class="mt term" data-side="L" data-id="${c.id}">${c.t}</button>`).join("");
+  $("#mR").innerHTML = shuffle(set).map(c => `<button class="mt" data-side="R" data-id="${c.id}">${c.s}</button>`).join("");
+  M.sel = null; M.left = set.length;
+}
+function tapMatch(b) {
+  if (b.classList.contains("done")) return;
+  if (!M.sel || M.sel.dataset.side === b.dataset.side) {
+    M.sel?.classList.remove("sel"); if (M.sel === b) { M.sel = null; return; }
+    M.sel = b; b.classList.add("sel"); sTap(); return;
+  }
+  const a = M.sel; a.classList.remove("sel"); M.sel = null;
+  const id = a.dataset.id;
+  if (id === b.dataset.id) {
+    a.classList.add("done"); b.classList.add("done"); sOk(); M.done++; M.left--;
+    if (!M.tries[id]) { M.firstTry++; S.xp += 5; addU(S.known, id); } save();
+    floatText(b, "+" + (M.tries[id] ? 0 : 5));
+    $("#mProg").style.width = (M.done / 15 * 100) + "%";
+    if (!M.left) {
+      setTimeout(() => {
+        if (M.r < 2) { M.r++; paintMatch(); combo(`Round ${M.r+1}`); }
+        else { clearInterval(timerId); const s = Math.floor((Date.now()-M.t0)/1000); Q = null; results(M.firstTry, 15, "first try", "match", `Finished in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}.`); }
+      }, 550);
+    }
+  } else {
+    sBad(); [a,b].forEach(x => { x.classList.remove("wrong"); void x.offsetWidth; x.classList.add("wrong"); setTimeout(() => x.classList.remove("wrong"), 450); });
+    for (const x of [a.dataset.id, b.dataset.id]) { M.tries[x] = (M.tries[x]||0) + 1; addU(S.missed, x); rem(S.known, x); }
+    save();
+  }
+}
+
+/* ---------- GUIDE ---------- */
+function paintGuide() {
+  const order = [...PLAY, "big", "src"];
+  $("#gJump").innerHTML = order.map(k => `<button class="fchip" data-jump="${k}"><span class="dot" style="--c:${REG[k].c}"></span>${REG[k].s || REG[k].n}</button>`).join("");
+  $("#gBody").innerHTML = order.map(k => {
+    const items = C.filter(c => c.r === k);
+    return `<section class="gsec" id="g-${k}"><div class="ghead"><span class="sw" style="--c:${REG[k].c}"></span><h2>${REG[k].n}</h2></div><p class="gsum">${REG[k].o}</p>
+      ${items.map(c => `<div class="gitem"><h3>${c.t} <span class="tag">${CATS[c.k]}</span></h3><p>${c.d}</p><p class="x">${c.x}</p></div>`).join("")}</section>`;
+  }).join("");
+}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-pin]"); if (!t) return;
+  if (t.id === "homeBtn" || t.hasAttribute("data-home")) { sTap(); show("home"); return; }
+  if (t.id === "sndBtn") { S.sound = !S.sound; save(); paintSound(); sTap(); return; }
+  if (t.dataset.mode && !t.disabled) { startMode(t.dataset.mode); return; }
+  if (t.dataset.pin) { startMode("guide", t.dataset.pin); return; }
+  if (t.classList.contains("opt")) { answer(t); return; }
+  if (t.id === "qNext") { next(); return; }
+  if (t.dataset.filter) { startFlash(t.dataset.filter); return; }
+  if (t.id === "fGot") { markCard(true); return; }
+  if (t.id === "fLearn") { markCard(false); return; }
+  if (t.id === "fPrev") { if (F.i) { F.i--; F.back = false; paintFlash(); } return; }
+  if (t.classList.contains("mt")) { tapMatch(t); return; }
+  if (t.dataset.jump) { document.getElementById("g-" + t.dataset.jump)?.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); return; }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest?.("[data-pin]") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); startMode("guide", e.target.closest("[data-pin]").dataset.pin); return; }
+  if ($("#flash").classList.contains("on") && F && F.i < F.deck.length) {
+    if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); flipCard(); }
+    else if (e.key === "ArrowRight") markCard(true);
+    else if (e.key === "ArrowLeft") markCard(false);
+  }
+  if ($("#quiz").classList.contains("on") && Q) {
+    const n = "1234567".indexOf(e.key); const bs = document.querySelectorAll("#qOpts .opt");
+    if (n > -1 && bs[n] && !Q.locked) answer(bs[n]);
+    else if (e.key === "Enter" && Q.locked && !e.target.closest("button")) next();
+  }
+});
+
+/* ---------- BOOT ---------- */
+function start(d) {
+  if (d && d.S) S = Object.assign(fresh(), d.S);
+  drawGlobe(); paintSound(); paintHome();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
